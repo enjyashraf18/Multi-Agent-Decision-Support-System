@@ -3,6 +3,9 @@ from fastapi import FastAPI
 from app.schemas import ScenarioRequest, ScenarioResponse
 from app.retrievers import initialize_retrievers
 from app.graph import decision_graph
+from fastapi.middleware.cors import CORSMiddleware
+
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -14,6 +17,13 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Multi-Agent Decision Support API", lifespan=lifespan)
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 @app.post("/api/evaluate", response_model=ScenarioResponse)
 async def evaluate_scenario(request: ScenarioRequest):
     """
