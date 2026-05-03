@@ -13,6 +13,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import DEEPSEEK_ICON from "../deliverables/DeepSeek_logo_icon.png";
 import GPT_ICON from "../deliverables/chatgpt-logo-chat-gpt-icon-on-green-background-free-vector.jpg";
+import WAITING_MUSIC from "../deliverables/harry_potter_theme.mp3";
 
 import MY_TITLE_ICON from "../deliverables/clipart1569916.png"; 
 import MY_USER_ICON from "../deliverables/572-5726150_svg-transparent-stock-dementor-drawing-anime-cute-harry-removebg-preview.png";
@@ -212,6 +213,7 @@ export default function CodeReverserChat() {
   
   const textareaRef = useRef(null);
   const messagesEndRef = useRef(null);
+  const audioRef = useRef(null);
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -225,6 +227,35 @@ export default function CodeReverserChat() {
       messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
   }, [history, isLoading]);
+
+  // AUDIO LOGIC
+  useEffect(() => {
+
+    audioRef.current = new Audio(WAITING_MUSIC);
+    audioRef.current.loop = true;
+    audioRef.current.volume = 0.5; // 50% volume
+    
+    // Cleanup when component unmounts
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  // 2. Play or pause based on isLoading state
+  useEffect(() => {
+    if (!audioRef.current) return;
+
+    if (isLoading) {
+      audioRef.current.play().catch(err => console.log("Audio play blocked by browser:", err));
+    } else {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0; // Reset to beginning of track
+    }
+  }, [isLoading]);
+ 
 
   const handleSelectModel = (m) => {
     setSelectedModel(m);
@@ -240,9 +271,8 @@ export default function CodeReverserChat() {
 
     const currentInput = inputAssembly;
     
-
     setStage("result");
-    setIsLoading(true);
+    setIsLoading(true); // <TRIGGER THE MUSIC TO START
     setInputAssembly("");
 
     try {
@@ -284,7 +314,7 @@ export default function CodeReverserChat() {
       };
       setHistory(prev => [...prev, errorEntry]);
     } finally {
-      setIsLoading(false);
+      setIsLoading(false); // TRIGGER THE MUSIC TO STOP
     }
   };
 
